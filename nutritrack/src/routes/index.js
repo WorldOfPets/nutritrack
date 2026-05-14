@@ -11,6 +11,11 @@ const accountRoutes = require('./account.routes');
 const exerciseRoutes = require('./exercise.routes');
 const pageRoutes = require('./page.routes');
 
+// CSRF token endpoint (GET only, no CSRF needed)
+router.get('/api/csrf-token', (req, res) => {
+  res.json({ csrfToken: req.session.csrfToken || null });
+});
+
 // Mount routes
 router.use('/', pageRoutes);
 router.use('/auth', authRoutes);

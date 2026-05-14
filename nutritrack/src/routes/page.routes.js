@@ -3,12 +3,20 @@ const router = express.Router();
 const { requireAuth } = require('../middleware/requireAuth');
 const friendsService = require('../services/friends.service');
 
+// Helper to inject CSRF token into all view renders
+function renderWithCsrf(req, res, view, options = {}) {
+  res.render(view, {
+    ...options,
+    csrfToken: req.session.csrfToken || '',
+  });
+}
+
 // Landing page — if authenticated, redirect to dashboard
 router.get('/', (req, res) => {
   if (req.user) {
     return res.redirect('/dashboard');
   }
-  res.render('pages/index', {
+  renderWithCsrf(req, res, 'pages/index', {
     title: 'NutriTrack — Контролируй своё питание',
     user: null,
   });
@@ -19,7 +27,7 @@ router.get('/login', (req, res) => {
   if (req.user) {
     return res.redirect('/dashboard');
   }
-  res.render('pages/login', {
+  renderWithCsrf(req, res, 'pages/login', {
     title: 'Войти — NutriTrack',
     user: null,
   });
@@ -27,7 +35,7 @@ router.get('/login', (req, res) => {
 
 // Dashboard (protected)
 router.get('/dashboard', requireAuth, (req, res) => {
-  res.render('pages/dashboard', {
+  renderWithCsrf(req, res, 'pages/dashboard', {
     title: 'Дашборд — NutriTrack',
     user: req.user,
   });
@@ -35,7 +43,7 @@ router.get('/dashboard', requireAuth, (req, res) => {
 
 // Calendar (protected)
 router.get('/calendar', requireAuth, (req, res) => {
-  res.render('pages/calendar', {
+  renderWithCsrf(req, res, 'pages/calendar', {
     title: 'Календарь — NutriTrack',
     user: req.user,
   });
@@ -43,7 +51,7 @@ router.get('/calendar', requireAuth, (req, res) => {
 
 // Single day detail (protected)
 router.get('/calendar/:date', requireAuth, (req, res) => {
-  res.render('pages/day', {
+  renderWithCsrf(req, res, 'pages/day', {
     title: `Дневник — ${req.params.date}`,
     user: req.user,
     date: req.params.date,
@@ -52,7 +60,7 @@ router.get('/calendar/:date', requireAuth, (req, res) => {
 
 // Profile settings (protected)
 router.get('/profile', requireAuth, (req, res) => {
-  res.render('pages/profile', {
+  renderWithCsrf(req, res, 'pages/profile', {
     title: 'Профиль — NutriTrack',
     user: req.user,
   });
@@ -60,7 +68,7 @@ router.get('/profile', requireAuth, (req, res) => {
 
 // Friends (protected)
 router.get('/friends', requireAuth, (req, res) => {
-  res.render('pages/friends', {
+  renderWithCsrf(req, res, 'pages/friends', {
     title: 'Друзья — NutriTrack',
     user: req.user,
   });
@@ -79,6 +87,7 @@ router.get('/profile/:username', async (req, res, next) => {
         message: 'Пользователь с таким именем не найден.',
         statusCode: 404,
         user: req.user || null,
+        csrfToken: req.session?.csrfToken || '',
         layout: 'layouts/main',
       });
     }
@@ -110,7 +119,7 @@ router.get('/profile/:username', async (req, res, next) => {
       }
     }
 
-    res.render('pages/public-profile', {
+    renderWithCsrf(req, res, 'pages/public-profile', {
       title: `${profile.name} — NutriTrack`,
       user: req.user || null,
       profile,

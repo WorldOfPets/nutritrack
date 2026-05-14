@@ -175,7 +175,6 @@ async function searchUsers(query, currentUserId) {
     id: schema.users.id,
     name: schema.users.name,
     avatarUrl: schema.users.avatarUrl,
-    email: schema.users.email,
   })
     .from(schema.users)
     .where(and(

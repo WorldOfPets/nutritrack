@@ -28,6 +28,7 @@ async function handleCallback(req, res, next) {
         message: 'Authorization code is missing.',
         statusCode: 400,
         user: null,
+        csrfToken: req.session?.csrfToken || '',
       });
     }
 

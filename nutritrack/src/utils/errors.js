@@ -96,6 +96,7 @@ function errorHandler(err, req, res, _next) {
     message,
     statusCode,
     user: req.user || null,
+    csrfToken: req.session?.csrfToken || '',
   });
 }
 

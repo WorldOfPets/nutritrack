@@ -9,6 +9,7 @@ const { initializeDatabase, persistDatabase } = require('./src/config/database')
 const { createSessionMiddleware } = require('./src/config/session');
 const { populateUser } = require('./src/middleware/auth');
 const { globalLimiter } = require('./src/middleware/rateLimit');
+const { ensureCsrfToken, csrfProtection } = require('./src/middleware/csrf');
 const { errorHandler } = require('./src/utils/errors');
 const logger = require('./src/utils/logger');
 const routes = require('./src/routes/index');
@@ -50,6 +51,11 @@ async function start() {
     // 7. Auth middleware (populates req.user)
     app.use(populateUser);
 
+    // 7b. CSRF token initialization & protection (must be after session, before routes)
+    // Protects all mutating requests (POST, PUT, DELETE) across all routes
+    app.use(ensureCsrfToken);
+    app.use(csrfProtection);
+
     // 8. View engine with layouts
     app.set('view engine', 'ejs');
     app.set('views', path.join(__dirname, 'src/views'));
@@ -69,6 +75,7 @@ async function start() {
         message: 'Страница, которую вы ищете, не существует.',
         statusCode: 404,
         user: req.user || null,
+        csrfToken: req.session?.csrfToken || '',
       });
     });
 
