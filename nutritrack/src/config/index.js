@@ -45,6 +45,12 @@ const config = {
     analyzeMaxRequests: 10, // 10 AI analyzes per minute
   },
 
+  admin: {
+    email: process.env.ADMIN_EMAIL || 'admin@nutritrack.app',
+    password: process.env.ADMIN_PASSWORD || 'admin123',
+    path: '/admin',
+  },
+
   isProduction: process.env.NODE_ENV === 'production',
   isDevelopment: process.env.NODE_ENV === 'development',
 };

@@ -13,6 +13,7 @@ const { ensureCsrfToken, csrfProtection } = require('./src/middleware/csrf');
 const { errorHandler } = require('./src/utils/errors');
 const logger = require('./src/utils/logger');
 const routes = require('./src/routes/index');
+const { createAdminRouter } = require('./src/admin/index');
 const { runAllCleanup } = require('./src/services/cleanup.service');
 
 const app = express();
@@ -48,13 +49,25 @@ async function start() {
     // 6. Session middleware
     app.use(createSessionMiddleware());
 
+    // 6b. Admin dashboard — mounted before CSRF (uses own Basic auth)
+    // and before layouts (serves its own JSON responses)
+    const adminRouter = createAdminRouter();
+    app.use(config.admin.path, adminRouter);
+
     // 7. Auth middleware (populates req.user)
     app.use(populateUser);
 
     // 7b. CSRF token initialization & protection (must be after session, before routes)
     // Protects all mutating requests (POST, PUT, DELETE) across all routes
-    app.use(ensureCsrfToken);
-    app.use(csrfProtection);
+    // Exclude AdminJS routes — AdminJS has its own auth
+    app.use((req, res, next) => {
+      if (req.path.startsWith(config.admin.path)) return next();
+      ensureCsrfToken(req, res, next);
+    });
+    app.use((req, res, next) => {
+      if (req.path.startsWith(config.admin.path)) return next();
+      csrfProtection(req, res, next);
+    });
 
     // 8. View engine with layouts
     app.set('view engine', 'ejs');
