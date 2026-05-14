@@ -14,6 +14,40 @@
     <h1 class="text-2xl font-bold mb-2"><%= profile.name %></h1>
     <p class="text-gray-500 mb-6">Дней отслеживания: <strong><%= profile.daysTracked || 0 %></strong></p>
 
+    <!-- Friend action buttons -->
+    <% if (user && profile.id && user.id !== profile.id) { %>
+      <div class="mb-6">
+        <% if (friendshipStatus === 'accepted') { %>
+          <button id="unfriend-btn" class="bg-red-100 text-red-600 px-5 py-2 rounded-lg hover:bg-red-200 transition text-sm font-medium"
+                  data-friendship-id="<%= friendshipId %>">
+            ✕ Удалить из друзей
+          </button>
+        <% } else if (friendshipStatus === 'pending') { %>
+          <% if (pendingFromViewer) { %>
+            <button class="bg-gray-200 text-gray-500 px-5 py-2 rounded-lg text-sm font-medium cursor-not-allowed" disabled>
+              ⏳ Запрос отправлен
+            </button>
+          <% } else { %>
+            <div class="flex gap-2 justify-center">
+              <button id="accept-friend-btn" class="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition text-sm font-medium"
+                      data-friendship-id="<%= friendshipId %>">
+                ✓ Принять запрос
+              </button>
+              <button id="decline-friend-btn" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition text-sm font-medium"
+                      data-friendship-id="<%= friendshipId %>">
+                ✕ Отклонить
+              </button>
+            </div>
+          <% } %>
+        <% } else { %>
+          <button id="add-friend-btn" class="bg-emerald-500 text-white px-5 py-2 rounded-lg hover:bg-emerald-600 transition text-sm font-medium"
+                  data-target-id="<%= profile.id %>">
+            + Добавить в друзья
+          </button>
+        <% } %>
+      </div>
+    <% } %>
+
     <% if (profile.weeklyAggregates) { %>
       <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-left">
         <h2 class="text-lg font-semibold mb-4 text-center">Статистика за неделю</h2>
@@ -39,3 +73,77 @@
     <% } %>
   <% } %>
 </div>
+
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Add friend
+  const addBtn = document.getElementById('add-friend-btn');
+  if (addBtn) {
+    addBtn.addEventListener('click', async () => {
+      try {
+        await api.post('/api/friends/request', { targetId: addBtn.dataset.targetId });
+        showToast('Запрос отправлен!', 'success');
+        addBtn.textContent = '⏳ Запрос отправлен';
+        addBtn.disabled = true;
+        addBtn.className = 'bg-gray-200 text-gray-500 px-5 py-2 rounded-lg text-sm font-medium cursor-not-allowed';
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Unfriend
+  const unfriendBtn = document.getElementById('unfriend-btn');
+  if (unfriendBtn) {
+    unfriendBtn.addEventListener('click', async () => {
+      if (!confirm('Удалить пользователя из друзей?')) return;
+      try {
+        await api.del('/api/friends/' + unfriendBtn.dataset.friendshipId);
+        showToast('Пользователь удалён из друзей', 'success');
+        unfriendBtn.textContent = '+ Добавить в друзья';
+        unfriendBtn.id = 'add-friend-btn';
+        unfriendBtn.className = 'bg-emerald-500 text-white px-5 py-2 rounded-lg hover:bg-emerald-600 transition text-sm font-medium';
+        unfriendBtn.dataset.targetId = '<%= profile.id %>';
+        location.reload();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Accept friend request
+  const acceptBtn = document.getElementById('accept-friend-btn');
+  if (acceptBtn) {
+    acceptBtn.addEventListener('click', async () => {
+      try {
+        await api.post('/api/friends/respond', {
+          friendshipId: parseInt(acceptBtn.dataset.friendshipId),
+          status: 'accepted',
+        });
+        showToast('Запрос принят!', 'success');
+        location.reload();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Decline friend request
+  const declineBtn = document.getElementById('decline-friend-btn');
+  if (declineBtn) {
+    declineBtn.addEventListener('click', async () => {
+      try {
+        await api.post('/api/friends/respond', {
+          friendshipId: parseInt(declineBtn.dataset.friendshipId),
+          status: 'declined',
+        });
+        showToast('Запрос отклонён', 'info');
+        location.reload();
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+});
+</script>

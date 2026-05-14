@@ -1,10 +1,14 @@
 const session = require('express-session');
 const config = require('./index');
 const { getDb } = require('./database');
+const logger = require('../utils/logger');
 
 /**
  * SQLite session store for express-session.
  * Stores session data directly in the SQLite database.
+ *
+ * IMPORTANT: sql.js prepared statements require calling step() BEFORE get().
+ * See: https://github.com/sql-js/sql.js
  */
 class SqliteSessionStore extends session.Store {
   constructor(options = {}) {
@@ -17,14 +21,20 @@ class SqliteSessionStore extends session.Store {
       const db = getDb().__sqliteDb;
       const stmt = db.prepare('SELECT sess FROM sessions WHERE sid = ? AND expired_at > ?');
       stmt.bind([sid, Date.now()]);
-      const row = stmt.get();
-      if (row) {
-        callback(null, JSON.parse(row.sess));
+      // step() MUST be called before get() in sql.js
+      if (stmt.step()) {
+        const row = stmt.get(); // returns array, row[0] = sess value
+        const data = JSON.parse(row[0]);
+        logger.debug(`Session GET success: ${sid.substring(0,8)}... userId=${data.userId}`);
+        stmt.free();
+        callback(null, data);
       } else {
+        logger.debug(`Session GET miss: ${sid.substring(0,8)}...`);
+        stmt.free();
         callback(null, null);
       }
-      stmt.free();
     } catch (err) {
+      logger.error(`Session GET error for ${sid.substring(0,8)}...:`, err);
       callback(err);
     }
   }
@@ -35,14 +45,15 @@ class SqliteSessionStore extends session.Store {
       const sess = JSON.stringify(sessionData);
       const expiredAt = Date.now() + (this.ttl * 1000);
 
-      const stmt = db.prepare(
-        'INSERT OR REPLACE INTO sessions (sid, sess, expired_at) VALUES (?, ?, ?)'
+      // Use db.run() for DML — simpler than bind+step+free
+      db.run(
+        'INSERT OR REPLACE INTO sessions (sid, sess, expired_at) VALUES (?, ?, ?)',
+        [sid, sess, expiredAt]
       );
-      stmt.bind([sid, sess, expiredAt]);
-      stmt.step();
-      stmt.free();
+      logger.debug(`Session SET success: ${sid.substring(0,8)}... userId=${sessionData.userId}`);
       callback(null);
     } catch (err) {
+      logger.error(`Session SET error for ${sid.substring(0,8)}...:`, err);
       callback(err);
     }
   }
@@ -50,10 +61,7 @@ class SqliteSessionStore extends session.Store {
   destroy(sid, callback) {
     try {
       const db = getDb().__sqliteDb;
-      const stmt = db.prepare('DELETE FROM sessions WHERE sid = ?');
-      stmt.bind([sid]);
-      stmt.step();
-      stmt.free();
+      db.run('DELETE FROM sessions WHERE sid = ?', [sid]);
       callback(null);
     } catch (err) {
       callback(err);
@@ -83,8 +91,8 @@ function createSessionMiddleware() {
   return session({
     store: new SqliteSessionStore({ ttl: 7 * 86400 }), // 7 days
     secret: config.session.secret,
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     cookie: {
       httpOnly: true,
       secure: config.isProduction,

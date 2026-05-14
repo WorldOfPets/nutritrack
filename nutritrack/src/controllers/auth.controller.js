@@ -40,12 +40,14 @@ async function handleCallback(req, res, next) {
     // Find or create user in database
     const user = await authService.findOrCreateUser(yandexUser);
 
-    // Create session
+    // Set user ID in session
     req.session.userId = user.id;
 
-    // Regenerate session for security
+    // Save session explicitly then redirect
     req.session.save((err) => {
-      if (err) return next(err);
+      if (err) {
+        return next(err);
+      }
       res.redirect('/dashboard');
     });
   } catch (err) {

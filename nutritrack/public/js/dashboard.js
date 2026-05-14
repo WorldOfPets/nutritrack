@@ -52,6 +52,43 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Edit entry modal
+  const editModal = document.getElementById('edit-entry-modal');
+  const editCloseBtn = document.getElementById('close-edit-modal');
+  const editForm = document.getElementById('edit-entry-form');
+
+  if (editCloseBtn) {
+    editCloseBtn.addEventListener('click', () => editModal?.classList.add('hidden'));
+  }
+
+  if (editForm) {
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const entryId = formData.get('editEntryId');
+
+      const data = {
+        foodName: formData.get('editFoodName'),
+        weightG: parseFloat(formData.get('editWeightG')),
+        kcalPer100g: parseFloat(formData.get('editKcalPer100g')),
+        proteinPer100g: parseFloat(formData.get('editProteinPer100g')),
+        carbsPer100g: parseFloat(formData.get('editCarbsPer100g')),
+        fatPer100g: parseFloat(formData.get('editFatPer100g')),
+        logDate: isDayPage ? date : today,
+        source: 'manual',
+      };
+
+      try {
+        await api.put('/api/log/' + entryId, data);
+        showToast('Запись обновлена!', 'success');
+        editModal?.classList.add('hidden');
+        loadDayData(date);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
   // Delete entry handler (delegated)
   document.addEventListener('click', async (e) => {
     const deleteBtn = e.target.closest('.delete-entry-btn');
@@ -64,6 +101,65 @@ document.addEventListener('DOMContentLoaded', () => {
         loadDayData(date);
       } catch (err) {
         showToast('Ошибка: ' + err.message, 'error');
+      }
+    }
+
+    // Edit entry handler (delegated)
+    const editBtn = e.target.closest('.edit-entry-btn');
+    if (editBtn) {
+      const id = editBtn.dataset.id;
+      // Find the entry card
+      const card = editBtn.closest('[data-entry-id]');
+      if (!card) return;
+      // Parse entry data from the card
+      const entries = document.querySelectorAll('[data-entry-id]');
+      let entryData = null;
+      for (const el of entries) {
+        if (el.dataset.entryId === id) {
+          const nameEl = el.querySelector('h4');
+          const infoEl = el.querySelector('.text-sm.text-gray-500');
+          const macrosEl = el.querySelector('.flex.gap-4');
+          const weightG = infoEl ? parseFloat(infoEl.textContent.split('г')[0]) : 0;
+          const kcal = infoEl ? parseFloat(infoEl.textContent.match(/[0-9.]+/)?.[0]) : 0;
+          const foodName = nameEl ? nameEl.textContent : '';
+
+          // Extract per-100g values from macros (these are stored values, not per-100g)
+          // For the edit form, we'll use the original values - they're stored as actual values
+          // We need to calculate back to per-100g
+          let proteinG = 0, fatG = 0, carbsG = 0;
+          if (macrosEl) {
+            const spans = macrosEl.querySelectorAll('span');
+            spans.forEach(span => {
+              const txt = span.textContent.trim();
+              if (txt.startsWith('Б:')) proteinG = parseFloat(txt.replace('Б:', '').replace('г', '')) || 0;
+              if (txt.startsWith('Ж:')) fatG = parseFloat(txt.replace('Ж:', '').replace('г', '')) || 0;
+              if (txt.startsWith('У:')) carbsG = parseFloat(txt.replace('У:', '').replace('г', '')) || 0;
+            });
+          }
+
+          const factor = weightG > 0 ? 100 / weightG : 1;
+          entryData = {
+            id,
+            foodName,
+            weightG,
+            kcalPer100g: Math.round(kcal * factor * 10) / 10,
+            proteinPer100g: Math.round(proteinG * factor * 10) / 10,
+            carbsPer100g: Math.round(carbsG * factor * 10) / 10,
+            fatPer100g: Math.round(fatG * factor * 10) / 10,
+          };
+          break;
+        }
+      }
+
+      if (entryData && editModal) {
+        document.getElementById('editEntryId').value = entryData.id;
+        document.getElementById('editFoodName').value = entryData.foodName;
+        document.getElementById('editWeightG').value = entryData.weightG;
+        document.getElementById('editKcalPer100g').value = entryData.kcalPer100g;
+        document.getElementById('editProteinPer100g').value = entryData.proteinPer100g;
+        document.getElementById('editCarbsPer100g').value = entryData.carbsPer100g;
+        document.getElementById('editFatPer100g').value = entryData.fatPer100g;
+        editModal.classList.remove('hidden');
       }
     }
   });
@@ -114,6 +210,7 @@ async function loadDayData(date) {
                 <p class="text-sm text-gray-500">${entry.weightG}г — ${Math.round(entry.kcal)} ккал</p>
               </div>
               <div class="flex gap-2">
+                <button class="text-blue-500 hover:text-blue-700 text-sm edit-entry-btn" data-id="${entry.id}">✎</button>
                 <button class="text-red-500 hover:text-red-700 text-sm delete-entry-btn" data-id="${entry.id}">✕</button>
               </div>
             </div>

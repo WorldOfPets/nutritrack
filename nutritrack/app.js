@@ -2,6 +2,7 @@ const express = require('express');
 const path = require('path');
 const helmet = require('helmet');
 const cors = require('cors');
+const cron = require('node-cron');
 const expressLayouts = require('express-ejs-layouts');
 const config = require('./src/config/index');
 const { initializeDatabase, persistDatabase } = require('./src/config/database');
@@ -11,6 +12,7 @@ const { globalLimiter } = require('./src/middleware/rateLimit');
 const { errorHandler } = require('./src/utils/errors');
 const logger = require('./src/utils/logger');
 const routes = require('./src/routes/index');
+const { runAllCleanup } = require('./src/services/cleanup.service');
 
 const app = express();
 
@@ -78,6 +80,13 @@ async function start() {
       logger.info(`Server started at ${config.appUrl}`);
       logger.info(`Environment: ${config.nodeEnv}`);
     });
+
+    // Schedule cleanup tasks (runs daily at 3:00 AM)
+    cron.schedule('0 3 * * *', () => {
+      logger.info('Running scheduled cleanup...');
+      runAllCleanup();
+    });
+    logger.info('Scheduled cleanup: daily at 3:00 AM');
 
     // Persist database periodically (sql.js keeps everything in memory)
     setInterval(() => {

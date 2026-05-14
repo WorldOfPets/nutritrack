@@ -110,6 +110,20 @@
       </label>
     </div>
   </div>
+
+  <!-- GDPR / Account Management -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-4">Управление аккаунтом</h2>
+    <div class="flex flex-wrap gap-3">
+      <button id="export-data-btn" class="bg-blue-500 text-white px-5 py-2 rounded-lg hover:bg-blue-600 transition text-sm font-medium">
+        📥 Экспорт данных
+      </button>
+      <button id="delete-account-btn" class="bg-red-100 text-red-600 px-5 py-2 rounded-lg hover:bg-red-200 transition text-sm font-medium">
+        🗑 Удалить аккаунт
+      </button>
+    </div>
+    <p class="text-xs text-gray-400 mt-3">Экспорт данных в формате JSON (GDPR). Удаление аккаунта безвозвратно удалит все ваши данные.</p>
+  </div>
 </div>
 
 <script src="/js/api.js"></script>
@@ -167,5 +181,42 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
   });
+
+  // Export data (GDPR)
+  const exportBtn = document.getElementById('export-data-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', async () => {
+      try {
+        const result = await api.get('/api/account/export');
+        // Download as JSON file
+        const blob = new Blob([JSON.stringify(result.data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'nutritrack-export.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Данные экспортированы', 'success');
+      } catch (err) {
+        showToast('Ошибка экспорта: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Delete account (GDPR)
+  const deleteBtn = document.getElementById('delete-account-btn');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', async () => {
+      if (!confirm('Вы уверены? Это действие безвозвратно удалит все ваши данные, включая записи питания и историю.')) return;
+      if (!confirm('Вы точно уверены? Это нельзя отменить.')) return;
+      try {
+        await api.del('/api/account');
+        showToast('Аккаунт удалён. Перенаправление...', 'info');
+        setTimeout(() => { window.location.href = '/'; }, 1500);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
 });
 </script>

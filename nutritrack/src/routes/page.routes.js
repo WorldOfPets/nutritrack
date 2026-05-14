@@ -82,10 +82,41 @@ router.get('/profile/:username', async (req, res, next) => {
         layout: 'layouts/main',
       });
     }
+
+    // Check friendship status if viewer is authenticated
+    let friendshipStatus = null;
+    let friendshipId = null;
+    let pendingFromViewer = false;
+    if (req.user && profile.id && req.user.id !== profile.id) {
+      const status = await friendsService.checkFriendship(req.user.id, profile.id);
+      if (status) {
+        friendshipStatus = status;
+        // Find the friendship ID for UI actions
+        const { getDb } = require('../config/database');
+        const schema = require('../db/schema');
+        const { eq, and, or } = require('drizzle-orm');
+        const db = getDb();
+        const rels = await db.select({ id: schema.friends.id, requesterId: schema.friends.requesterId })
+          .from(schema.friends)
+          .where(or(
+            and(eq(schema.friends.requesterId, req.user.id), eq(schema.friends.targetId, profile.id)),
+            and(eq(schema.friends.requesterId, profile.id), eq(schema.friends.targetId, req.user.id))
+          ))
+          .limit(1);
+        if (rels.length > 0) {
+          friendshipId = rels[0].id;
+          pendingFromViewer = rels[0].requesterId === req.user.id;
+        }
+      }
+    }
+
     res.render('pages/public-profile', {
       title: `${profile.name} — NutriTrack`,
       user: req.user || null,
       profile,
+      friendshipStatus,
+      friendshipId,
+      pendingFromViewer,
     });
   } catch (err) {
     next(err);
