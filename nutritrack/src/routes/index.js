@@ -8,6 +8,7 @@ const logRoutes = require('./log.routes');
 const profileRoutes = require('./profile.routes');
 const friendsRoutes = require('./friends.routes');
 const accountRoutes = require('./account.routes');
+const exerciseRoutes = require('./exercise.routes');
 const pageRoutes = require('./page.routes');
 
 // Mount routes
@@ -18,5 +19,6 @@ router.use('/api/log', logRoutes);
 router.use('/api/profile', profileRoutes);
 router.use('/api/friends', friendsRoutes);
 router.use('/api/account', accountRoutes);
+router.use('/api/exercise', exerciseRoutes);
 
 module.exports = router;

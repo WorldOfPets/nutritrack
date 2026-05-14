@@ -45,3 +45,66 @@ button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* ======================= */
+/* Mobile-First Enhancements */
+/* ======================= */
+
+/* Better touch targets on mobile */
+@media (max-width: 767px) {
+  button, a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Calendar cells bigger on mobile */
+  #calendar-grid > div {
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* Full-width cards with proper padding */
+  .container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  /* Limit modal max-height for small screens */
+  .fixed.inset-0 .bg-white.rounded-xl {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  /* Progress bars thinner on mobile */
+  .w-full.bg-gray-200.rounded-full.h-3 {
+    height: 10px;
+  }
+
+  /* Analysis grid 2-column on mobile */
+  #analysis-result .grid.grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.5rem;
+  }
+
+  /* Photo upload area smaller */
+  #upload-area {
+    padding: 1rem !important;
+  }
+}
+
+/* Tablet and up */
+@media (min-width: 768px) {
+  #analysis-result .grid.grid-cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Safe area for notch devices */
+@supports (padding-top: env(safe-area-inset-top)) {
+  .min-h-screen {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}

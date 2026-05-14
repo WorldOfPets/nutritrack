@@ -4,18 +4,51 @@
       <a href="/" class="text-xl font-bold text-emerald-600">NutriTrack</a>
 
       <% if (user) { %>
-        <div class="flex items-center gap-4">
-          <a href="/dashboard" class="text-gray-600 hover:text-emerald-600 transition">Дашборд</a>
-          <a href="/calendar" class="text-gray-600 hover:text-emerald-600 transition">Календарь</a>
-          <a href="/friends" class="text-gray-600 hover:text-emerald-600 transition">Друзья</a>
-          <a href="/profile" class="text-gray-600 hover:text-emerald-600 transition">Профиль</a>
+        <!-- Desktop Nav -->
+        <div class="hidden md:flex items-center gap-4">
+          <a href="/dashboard" class="text-gray-600 hover:text-emerald-600 transition text-sm">Дашборд</a>
+          <a href="/calendar" class="text-gray-600 hover:text-emerald-600 transition text-sm">Календарь</a>
+          <a href="/friends" class="text-gray-600 hover:text-emerald-600 transition text-sm">Друзья</a>
+          <a href="/profile" class="text-gray-600 hover:text-emerald-600 transition text-sm">Профиль</a>
           <form action="/auth/logout" method="POST" class="inline">
             <button type="submit" class="text-gray-500 hover:text-red-500 transition text-sm">Выйти</button>
           </form>
         </div>
+
+        <!-- Hamburger Button (Mobile) -->
+        <button id="nav-toggle" class="md:hidden p-2 text-gray-500 hover:text-gray-700 focus:outline-none" aria-label="Меню">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
       <% } else { %>
         <a href="/login" class="bg-emerald-500 text-white px-4 py-2 rounded-lg hover:bg-emerald-600 transition text-sm">Войти</a>
       <% } %>
     </div>
+
+    <!-- Mobile Menu -->
+    <% if (user) { %>
+      <div id="mobile-menu" class="hidden md:hidden border-t border-gray-100 py-3 space-y-1">
+        <a href="/dashboard" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg transition text-sm">Дашборд</a>
+        <a href="/calendar" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg transition text-sm">Календарь</a>
+        <a href="/friends" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg transition text-sm">Друзья</a>
+        <a href="/profile" class="block px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg transition text-sm">Профиль</a>
+        <form action="/auth/logout" method="POST" class="px-3 pt-1">
+          <button type="submit" class="text-gray-500 hover:text-red-500 transition text-sm">Выйти</button>
+        </form>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', () => {
+          const toggle = document.getElementById('nav-toggle');
+          const menu = document.getElementById('mobile-menu');
+          if (toggle && menu) {
+            toggle.addEventListener('click', () => {
+              menu.classList.toggle('hidden');
+            });
+          }
+        });
+      </script>
+    <% } %>
   </div>
 </nav>

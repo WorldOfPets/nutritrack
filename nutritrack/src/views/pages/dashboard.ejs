@@ -1,24 +1,43 @@
 <div class="max-w-4xl mx-auto">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold">Сегодняшний дневник</h1>
-    <span class="text-gray-500" id="current-date"><%= new Date().toLocaleDateString('ru-RU') %></span>
+  <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-2">
+    <h1 class="text-xl sm:text-2xl font-bold">Сегодняшний дневник</h1>
+    <span class="text-gray-500 text-sm" id="current-date"><%= new Date().toLocaleDateString('ru-RU') %></span>
   </div>
 
   <!-- Photo Upload Widget -->
   <%- include('../partials/photo-upload') %>
 
   <!-- Daily Progress -->
-  <div id="daily-progress" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+  <div id="daily-progress" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
     <h2 class="text-lg font-semibold mb-4">Дневной прогресс</h2>
     <div id="progress-bars">
       <p class="text-gray-400 text-sm">Загрузка данных...</p>
     </div>
   </div>
 
+  <!-- Deficit Card -->
+  <div id="deficit-card" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6 hidden">
+    <h2 class="text-lg font-semibold mb-3">🔥 Дефицит калорий</h2>
+    <div class="grid grid-cols-3 gap-3 sm:gap-4 text-center">
+      <div>
+        <div class="text-xl sm:text-2xl font-bold text-gray-800" id="deficit-consumed">0</div>
+        <div class="text-xs sm:text-sm text-gray-500">Потреблено</div>
+      </div>
+      <div>
+        <div class="text-xl sm:text-2xl font-bold text-orange-500" id="deficit-burned">0</div>
+        <div class="text-xs sm:text-sm text-gray-500">Сожжено</div>
+      </div>
+      <div>
+        <div class="text-xl sm:text-2xl font-bold text-emerald-600" id="deficit-net">0</div>
+        <div class="text-xs sm:text-sm text-gray-500">Нетто</div>
+      </div>
+    </div>
+  </div>
+
   <!-- Today's Entries -->
-  <div id="today-entries" class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <div id="today-entries" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
     <div class="flex items-center justify-between mb-4">
-      <h2 class="text-lg font-semibold">Записи</h2>
+      <h2 class="text-lg font-semibold">🍽 Записи</h2>
       <button id="manual-entry-btn" class="text-sm text-emerald-600 hover:text-emerald-700 font-medium">
         + Добавить вручную
       </button>
@@ -28,9 +47,42 @@
     </div>
   </div>
 
+  <!-- Workouts Section -->
+  <div id="workout-section" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-semibold">💪 Тренировки</h2>
+      <button id="add-workout-btn" class="text-sm text-emerald-600 hover:text-emerald-700 font-medium">
+        + Добавить
+      </button>
+    </div>
+    <div id="workout-list">
+      <p class="text-gray-400 text-sm">Нет тренировок за сегодня</p>
+    </div>
+    <div id="workout-total" class="mt-3 pt-3 border-t border-gray-100 text-sm text-gray-600 hidden">
+      Всего сожжено: <span id="total-workout-kcal" class="font-bold text-orange-500">0</span> ккал
+    </div>
+  </div>
+
+  <!-- Steps Section -->
+  <div id="steps-section" class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-4">👣 Шаги</h2>
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div class="flex-1">
+        <input type="number" id="steps-input" placeholder="Количество шагов за сегодня" min="0" step="1"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+      </div>
+      <button id="save-steps-btn" class="bg-emerald-500 text-white px-5 py-2 rounded-lg hover:bg-emerald-600 transition text-sm font-medium whitespace-nowrap">
+        Сохранить
+      </button>
+    </div>
+    <div id="steps-info" class="mt-3 text-sm text-gray-500 hidden">
+      Сожжено: <span id="steps-kcal" class="font-bold text-orange-500">0</span> ккал
+    </div>
+  </div>
+
   <!-- Manual Entry Modal -->
   <div id="manual-entry-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-semibold mb-4">Добавить запись вручную</h3>
       <form id="manual-entry-form" class="space-y-3">
         <div>
@@ -69,7 +121,7 @@
 
   <!-- Edit Entry Modal -->
   <div id="edit-entry-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
-    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4 max-h-[90vh] overflow-y-auto">
       <h3 class="text-lg font-semibold mb-4">Редактировать запись</h3>
       <form id="edit-entry-form" class="space-y-3">
         <input type="hidden" name="editEntryId" id="editEntryId">
@@ -102,6 +154,31 @@
         <div class="flex gap-3 pt-2">
           <button type="submit" class="flex-1 bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition">Сохранить</button>
           <button type="button" id="close-edit-modal" class="px-4 py-2 text-gray-500 hover:text-gray-700 transition">Отмена</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Workout Modal -->
+  <div id="workout-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+      <h3 class="text-lg font-semibold mb-4">Добавить тренировку</h3>
+      <form id="workout-form" class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Тип упражнения</label>
+          <input type="text" name="exerciseType" required class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="Например: Бег, Велосипед">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Длительность (минуты)</label>
+          <input type="number" name="durationMinutes" required min="1" step="1" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="30">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Сожжено калорий</label>
+          <input type="number" name="kcalBurned" required min="0" step="1" class="w-full border border-gray-300 rounded-lg px-3 py-2" placeholder="200">
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="submit" class="flex-1 bg-emerald-500 text-white py-2 rounded-lg hover:bg-emerald-600 transition">Добавить</button>
+          <button type="button" id="close-workout-modal" class="px-4 py-2 text-gray-500 hover:text-gray-700 transition">Отмена</button>
         </div>
       </form>
     </div>
