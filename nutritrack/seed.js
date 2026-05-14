@@ -67,6 +67,79 @@ async function seed() {
       deficitPercent: 15,
       privacySetting: 'friends',
     },
+    // Additional users for friends search
+    {
+      yandexUid: 'test-find-1',
+      email: 'dmitry@example.com',
+      name: 'Дмитрий Соколов',
+      gender: 'm',
+      weightKg: 72,
+      heightCm: 178,
+      birthYear: 1992,
+      activityFactor: 1.375,
+      deficitPercent: 15,
+      privacySetting: 'public',
+    },
+    {
+      yandexUid: 'test-find-2',
+      email: 'anna@example.com',
+      name: 'Анна Морозова',
+      gender: 'f',
+      weightKg: 58,
+      heightCm: 163,
+      birthYear: 1997,
+      activityFactor: 1.2,
+      deficitPercent: 10,
+      privacySetting: 'public',
+    },
+    {
+      yandexUid: 'test-find-3',
+      email: 'sergey@example.com',
+      name: 'Сергей Волков',
+      gender: 'm',
+      weightKg: 85,
+      heightCm: 185,
+      birthYear: 1985,
+      activityFactor: 1.55,
+      deficitPercent: 20,
+      privacySetting: 'public',
+    },
+    {
+      yandexUid: 'test-find-4',
+      email: 'olga@example.com',
+      name: 'Ольга Новикова',
+      gender: 'f',
+      weightKg: 63,
+      heightCm: 167,
+      birthYear: 1993,
+      activityFactor: 1.375,
+      deficitPercent: 15,
+      privacySetting: 'public',
+    },
+    {
+      yandexUid: 'test-find-5',
+      email: 'pavel@example.com',
+      name: 'Павел Козлов',
+      gender: 'm',
+      weightKg: 78,
+      heightCm: 176,
+      birthYear: 1991,
+      activityFactor: 1.2,
+      deficitPercent: 10,
+      privacySetting: 'public',
+    },
+    {
+      yandexUid: 'test-find-6',
+      email: 'tatyana@example.com',
+      name: 'Татьяна Лебедева',
+      gender: 'f',
+      weightKg: 56,
+      heightCm: 160,
+      birthYear: 1996,
+      activityFactor: 1.55,
+      deficitPercent: 20,
+      privacySetting: 'public',
+    },
   ];
 
   const userIds = [];
@@ -202,15 +275,19 @@ async function seed() {
   }
 
   // ── Friendships ────────────────────────────────────────────
-  // Ivan (public) <-> Maria (public) — friends
-  // Elena (friends-only) <-> Ivan — friends
-  // Alex (private) — no friends
+  // Ivan (public, idx=0) <-> Maria (public, idx=1) — friends
+  // Elena (friends-only, idx=3) <-> Ivan — friends
+  // Alex (private, idx=2) — no friends
+  // Dmitry (public, idx=4) <-> Ivan, Maria, Elena — friends
 
   const friendships = [
     { requesterIdx: 0, targetIdx: 1, status: 'accepted' },
     { requesterIdx: 1, targetIdx: 0, status: 'accepted' },
     { requesterIdx: 3, targetIdx: 0, status: 'accepted' },
     { requesterIdx: 0, targetIdx: 3, status: 'accepted' },
+    { requesterIdx: 4, targetIdx: 0, status: 'accepted' },
+    { requesterIdx: 4, targetIdx: 1, status: 'accepted' },
+    { requesterIdx: 4, targetIdx: 3, status: 'accepted' },
   ];
 
   for (const f of friendships) {

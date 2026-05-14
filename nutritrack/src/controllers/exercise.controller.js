@@ -79,4 +79,21 @@ async function getDeficit(req, res, next) {
   }
 }
 
-module.exports = { addWorkout, getWorkouts, deleteWorkout, setSteps, getSteps, getDeficit };
+/**
+ * GET /api/exercise/monthly/:year/:month
+ * Get monthly summary (entries, workouts, steps per day).
+ */
+async function getMonthlySummary(req, res, next) {
+  try {
+    const exerciseService = require('../services/exercise.service');
+    const logService = require('../services/log.service');
+    const year = parseInt(req.params.year);
+    const month = parseInt(req.params.month);
+    const data = await exerciseService.getMonthlySummary(req.user.id, year, month);
+    res.json(data);
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { addWorkout, getWorkouts, deleteWorkout, setSteps, getSteps, getDeficit, getMonthlySummary };

@@ -15,4 +15,7 @@ router.get('/steps/:date', requireAuth, exerciseController.getSteps);
 // Deficit data
 router.get('/deficit/:date', requireAuth, exerciseController.getDeficit);
 
+// Monthly summary
+router.get('/monthly/:year/:month', requireAuth, exerciseController.getMonthlySummary);
+
 module.exports = router;

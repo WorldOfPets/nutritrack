@@ -10,6 +10,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 });
 
+function makeProfileUrl(name) {
+  return '/profile/' + encodeURIComponent(name);
+}
+
 async function loadFriends() {
   try {
     const data = await api.get('/api/friends');
@@ -18,17 +22,17 @@ async function loadFriends() {
     if (data.friends && data.friends.length > 0) {
       container.innerHTML = data.friends.map(f => `
         <div class="flex items-center justify-between py-3 border-b border-gray-100 last:border-0">
-          <div class="flex items-center gap-3">
+          <a href="${makeProfileUrl(f.name)}" class="flex items-center gap-3 flex-1 min-w-0 hover:bg-gray-50 rounded-lg px-2 py-1 -mx-2 transition">
             ${f.avatarUrl
-              ? `<img src="${f.avatarUrl}" class="w-10 h-10 rounded-full">`
-              : `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500">${(f.name || '?')[0]}</div>`
+              ? `<img src="${f.avatarUrl}" class="w-10 h-10 rounded-full flex-shrink-0">`
+              : `<div class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 flex-shrink-0">${(f.name || '?')[0]}</div>`
             }
-            <div>
-              <div class="font-medium">${f.name}</div>
+            <div class="min-w-0">
+              <div class="font-medium text-gray-800 truncate">${f.name}</div>
               <div class="text-xs text-gray-400">В друзьях с ${new Date(f.since).toLocaleDateString('ru-RU')}</div>
             </div>
-          </div>
-          <button class="text-red-500 hover:text-red-700 text-sm remove-friend-btn" data-id="${f.friendshipId}">Удалить</button>
+          </a>
+          <button class="text-red-500 hover:text-red-700 text-sm remove-friend-btn flex-shrink-0" data-id="${f.friendshipId}">Удалить</button>
         </div>
       `).join('');
     } else {
@@ -97,14 +101,14 @@ async function searchUsers(query) {
     if (data.users && data.users.length > 0) {
       resultsContainer.innerHTML = data.users.map(u => `
         <div class="flex items-center justify-between py-2 border-b border-gray-100">
-          <div class="flex items-center gap-2">
+          <a href="${makeProfileUrl(u.name)}" class="flex items-center gap-2 flex-1 min-w-0 hover:bg-gray-50 rounded-lg px-1 -ml-1 transition">
             ${u.avatarUrl
-              ? `<img src="${u.avatarUrl}" class="w-8 h-8 rounded-full">`
-              : `<div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm">${(u.name || '?')[0]}</div>`
+              ? `<img src="${u.avatarUrl}" class="w-8 h-8 rounded-full flex-shrink-0">`
+              : `<div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-gray-500 text-sm flex-shrink-0">${(u.name || '?')[0]}</div>`
             }
-            <span>${u.name}</span>
-          </div>
-          <button class="text-emerald-500 hover:text-emerald-700 text-sm send-request-btn" data-id="${u.id}">
+            <span class="text-gray-800 truncate">${u.name}</span>
+          </a>
+          <button class="text-emerald-500 hover:text-emerald-700 text-sm send-request-btn flex-shrink-0" data-id="${u.id}">
             + В друзья
           </button>
         </div>

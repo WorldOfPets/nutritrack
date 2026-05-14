@@ -392,11 +392,19 @@ async function loadDeficit(date) {
     if (card) {
       card.classList.remove('hidden');
       document.getElementById('deficit-consumed').textContent = Math.round(data.kcalConsumed);
-      document.getElementById('deficit-burned').textContent = Math.round(data.kcalBurned);
+      document.getElementById('deficit-burned').textContent = Math.round(data.totalBurned);
       const net = data.netKcal;
       const netEl = document.getElementById('deficit-net');
       netEl.textContent = Math.round(net);
       netEl.className = 'text-xl sm:text-2xl font-bold ' + (net <= 0 ? 'text-emerald-600' : 'text-red-500');
+      // Add subtitle with breakdown
+      const subtitle = card.querySelector('.deficit-subtitle') || (() => {
+        const s = document.createElement('p');
+        s.className = 'deficit-subtitle text-xs text-gray-400 text-center mt-2';
+        card.querySelector('.grid')?.after(s);
+        return s;
+      })();
+      subtitle.textContent = `Покой: ${Math.round(data.restingBurn)} ккал · Активность: ${Math.round(data.activityBurn)} ккал`;
     }
   } catch (err) {
     console.error('Failed to load deficit:', err);
