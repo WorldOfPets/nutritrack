@@ -23,8 +23,8 @@ const config = {
 
   openrouter: {
     apiKey: process.env.OPENROUTER_API_KEY,
-    model: process.env.OPENROUTER_MODEL || 'meta-llama/llama-3.2-90b-vision-instruct',
-    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    model: process.env.OPENROUTER_MODEL,
+    endpoint: 'https://routerai.ru/api/v1/chat/completions',
     maxTokens: 512,
     temperature: 0.1,
     timeout: 30000,
@@ -40,9 +40,9 @@ const config = {
   },
 
   rateLimit: {
-    windowMs: 60 * 60 * 1000, // 1 hour
-    maxRequests: 100,
-    analyzeMaxRequests: 10,
+    windowMs: 60 * 1000, // 1 minute (for development)
+    maxRequests: 200, // 200 requests per minute
+    analyzeMaxRequests: 10, // 10 AI analyzes per minute
   },
 
   isProduction: process.env.NODE_ENV === 'production',
