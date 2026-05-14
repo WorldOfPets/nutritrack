@@ -1,0 +1,13 @@
+<%#
+  Usage: <%- include('progress-bar', { label: 'Калории', current: 1200, target: 2000, unit: 'ккал', color: 'bg-emerald-500' }) %>
+%>
+<div class="mb-3">
+  <div class="flex justify-between text-sm mb-1">
+    <span class="font-medium"><%= label %></span>
+    <span><%= Math.round(current) %> / <%= Math.round(target) %> <%= unit %></span>
+  </div>
+  <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+    <% const percent = target > 0 ? Math.min((current / target) * 100, 100) : 0; %>
+    <div class="h-full rounded-full transition-all duration-500 <%= color %>" style="width: <%= percent %>%"></div>
+  </div>
+</div>

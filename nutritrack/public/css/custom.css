@@ -1,0 +1,47 @@
+/* Custom styles for NutriTrack */
+
+/* Smooth transitions */
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+/* Calendar cell hover */
+.calendar-cell:hover {
+  transform: scale(1.05);
+}
+
+/* Progress bar animation */
+@keyframes progressGrow {
+  from { width: 0; }
+}
+
+.rounded-full[style*="width"] {
+  animation: progressGrow 0.8s ease-out;
+}
+
+/* Toast animation */
+#toast-container > div {
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Upload area hover */
+#upload-area:hover {
+  background-color: #f0fdf4;
+}
+
+/* Disabled button */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

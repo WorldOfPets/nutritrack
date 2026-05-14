@@ -1,0 +1,171 @@
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold mb-6">Профиль и настройки</h1>
+
+  <!-- Profile Info -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <div class="flex items-center gap-4 mb-6">
+      <% if (user.avatarUrl) { %>
+        <img src="<%= user.avatarUrl %>" alt="Avatar" class="w-16 h-16 rounded-full">
+      <% } else { %>
+        <div class="w-16 h-16 rounded-full bg-gray-200 flex items-center justify-center text-2xl text-gray-500">
+          <%= (user.name || '?')[0] %>
+        </div>
+      <% } %>
+      <div>
+        <h2 class="text-xl font-semibold"><%= user.name %></h2>
+        <p class="text-gray-500 text-sm"><%= user.email %></p>
+      </div>
+    </div>
+
+    <form id="profile-form" class="space-y-4">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Пол</label>
+          <select name="gender" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="">Не указан</option>
+            <option value="m" <%= user.gender === 'm' ? 'selected' : '' %>>Мужской</option>
+            <option value="f" <%= user.gender === 'f' ? 'selected' : '' %>>Женский</option>
+            <option value="other" <%= user.gender === 'other' ? 'selected' : '' %>>Другой</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Вес (кг)</label>
+          <input type="number" name="weightKg" value="<%= user.weightKg || '' %>" min="20" max="500" step="0.1"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Рост (см)</label>
+          <input type="number" name="heightCm" value="<%= user.heightCm || '' %>" min="50" max="300" step="0.1"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Год рождения</label>
+          <input type="number" name="birthYear" value="<%= user.birthYear || '' %>" min="1900" max="2026"
+                 class="w-full border border-gray-300 rounded-lg px-3 py-2">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Уровень активности</label>
+          <select name="activityFactor" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="1.2" <%= user.activityFactor === 1.2 ? 'selected' : '' %>>Сидячий</option>
+            <option value="1.375" <%= user.activityFactor === 1.375 ? 'selected' : '' %>>Легкая активность</option>
+            <option value="1.55" <%= user.activityFactor === 1.55 ? 'selected' : '' %>>Умеренная активность</option>
+            <option value="1.725" <%= user.activityFactor === 1.725 ? 'selected' : '' %>>Высокая активность</option>
+            <option value="1.9" <%= user.activityFactor === 1.9 ? 'selected' : '' %>>Экстремальная активность</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Дефицит (%)</label>
+          <select name="deficitPercent" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+            <option value="0" <%= user.deficitPercent === 0 ? 'selected' : '' %>>0% (поддержание)</option>
+            <option value="5" <%= user.deficitPercent === 5 ? 'selected' : '' %>>5%</option>
+            <option value="10" <%= user.deficitPercent === 10 ? 'selected' : '' %>>10%</option>
+            <option value="15" <%= user.deficitPercent === 15 ? 'selected' : '' %>>15%</option>
+            <option value="20" <%= user.deficitPercent === 20 ? 'selected' : '' %>>20%</option>
+            <option value="25" <%= user.deficitPercent === 25 ? 'selected' : '' %>>25%</option>
+            <option value="30" <%= user.deficitPercent === 30 ? 'selected' : '' %>>30%</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="bg-emerald-500 text-white px-6 py-2 rounded-lg hover:bg-emerald-600 transition">
+        Сохранить
+      </button>
+    </form>
+
+    <!-- Calculated norms -->
+    <div id="norms-display" class="mt-6 p-4 bg-gray-50 rounded-lg hidden">
+      <h3 class="font-semibold mb-3">Рассчитанные нормы</h3>
+      <div class="grid grid-cols-3 gap-4 text-center">
+        <div>
+          <div class="text-2xl font-bold text-gray-800" id="bmr-value">-</div>
+          <div class="text-sm text-gray-500">BMR (базовый обмен)</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-gray-800" id="tdee-value">-</div>
+          <div class="text-sm text-gray-500">TDEE (с активностью)</div>
+        </div>
+        <div>
+          <div class="text-2xl font-bold text-emerald-600" id="target-value">-</div>
+          <div class="text-sm text-gray-500">Цель (ккал/день)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Settings -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
+    <h2 class="text-lg font-semibold mb-4">Приватность</h2>
+    <div class="space-y-2">
+      <label class="flex items-center gap-3">
+        <input type="radio" name="privacySetting" value="public" <%= user.privacySetting === 'public' ? 'checked' : '' %>>
+        <span>Публичный профиль — все видят мою статистику</span>
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="radio" name="privacySetting" value="friends" <%= user.privacySetting === 'friends' ? 'checked' : '' %>>
+        <span>Только друзья — статистика видна только друзьям</span>
+      </label>
+      <label class="flex items-center gap-3">
+        <input type="radio" name="privacySetting" value="private" <%= user.privacySetting === 'private' ? 'checked' : '' %>>
+        <span>Приватный — профиль скрыт от всех</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Load profile with norms
+  try {
+    const data = await api.get('/api/profile');
+    if (data.norms) {
+      document.getElementById('norms-display').classList.remove('hidden');
+      document.getElementById('bmr-value').textContent = data.norms.bmr;
+      document.getElementById('tdee-value').textContent = data.norms.tdee;
+      document.getElementById('target-value').textContent = data.norms.targetKcal;
+    }
+  } catch (err) {
+    console.error('Failed to load profile:', err);
+  }
+
+  // Save profile form
+  document.getElementById('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = Object.fromEntries(formData.entries());
+
+    // Convert numeric fields
+    if (data.weightKg) data.weightKg = parseFloat(data.weightKg);
+    if (data.heightCm) data.heightCm = parseFloat(data.heightCm);
+    if (data.birthYear) data.birthYear = parseInt(data.birthYear);
+    data.activityFactor = parseFloat(data.activityFactor);
+    data.deficitPercent = parseInt(data.deficitPercent);
+    if (!data.gender) delete data.gender;
+
+    try {
+      const result = await api.put('/api/profile', data);
+      if (result.norms) {
+        document.getElementById('norms-display').classList.remove('hidden');
+        document.getElementById('bmr-value').textContent = result.norms.bmr;
+        document.getElementById('tdee-value').textContent = result.norms.tdee;
+        document.getElementById('target-value').textContent = result.norms.targetKcal;
+      }
+      showToast('Профиль сохранён!', 'success');
+    } catch (err) {
+      showToast('Ошибка: ' + err.message, 'error');
+    }
+  });
+
+  // Privacy settings
+  document.querySelectorAll('input[name="privacySetting"]').forEach(radio => {
+    radio.addEventListener('change', async () => {
+      try {
+        await api.put('/api/profile', { privacySetting: radio.value });
+        showToast('Настройки приватности обновлены', 'success');
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  });
+});
+</script>

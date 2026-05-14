@@ -1,0 +1,22 @@
+<%#
+  Usage: <%- include('food-entry', { entry: foodLogEntry }) %>
+%>
+<div class="bg-white rounded-lg border border-gray-200 p-4 mb-3" data-entry-id="<%= entry.id %>">
+  <div class="flex items-start justify-between">
+    <div class="flex-1">
+      <h4 class="font-semibold text-gray-800"><%= entry.foodName %></h4>
+      <p class="text-sm text-gray-500"><%= entry.weightG %>г — 
+        <%= Math.round(entry.kcal) %> ккал</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="text-blue-500 hover:text-blue-700 text-sm edit-entry-btn" data-id="<%= entry.id %>">✎</button>
+      <button class="text-red-500 hover:text-red-700 text-sm delete-entry-btn" data-id="<%= entry.id %>">✕</button>
+    </div>
+  </div>
+  <div class="flex gap-4 mt-2 text-xs text-gray-500">
+    <span>Б: <%= entry.proteinG %>г</span>
+    <span>Ж: <%= entry.fatG %>г</span>
+    <span>У: <%= entry.carbsG %>г</span>
+    <span class="text-gray-400"><%= entry.source === 'ai' ? '🤖 AI' : '✏️ Ручной' %></span>
+  </div>
+</div>

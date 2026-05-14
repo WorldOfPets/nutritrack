@@ -1,0 +1,36 @@
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-2xl font-bold mb-6">Друзья</h1>
+
+  <!-- Search -->
+  <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 mb-6">
+    <input type="text" id="friend-search" placeholder="Поиск пользователей по имени или email..."
+           class="w-full border border-gray-300 rounded-lg px-4 py-2">
+    <div id="search-results" class="mt-3 hidden"></div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <!-- Friends List -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h2 class="text-lg font-semibold mb-4">Мои друзья</h2>
+      <div id="friends-list">
+        <p class="text-gray-400 text-sm">Загрузка...</p>
+      </div>
+    </div>
+
+    <!-- Pending Requests -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+      <h2 class="text-lg font-semibold mb-4">Запросы</h2>
+      <div id="incoming-requests">
+        <h3 class="text-sm font-medium text-gray-500 mb-2">Входящие</h3>
+        <div class="text-gray-400 text-sm">Нет входящих запросов</div>
+      </div>
+      <hr class="my-4">
+      <div id="outgoing-requests">
+        <h3 class="text-sm font-medium text-gray-500 mb-2">Исходящие</h3>
+        <div class="text-gray-400 text-sm">Нет исходящих запросов</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/friends.js"></script>

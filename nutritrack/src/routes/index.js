@@ -1,0 +1,20 @@
+const express = require('express');
+const router = express.Router();
+
+// Import route modules
+const authRoutes = require('./auth.routes');
+const foodRoutes = require('./food.routes');
+const logRoutes = require('./log.routes');
+const profileRoutes = require('./profile.routes');
+const friendsRoutes = require('./friends.routes');
+const pageRoutes = require('./page.routes');
+
+// Mount routes
+router.use('/', pageRoutes);
+router.use('/auth', authRoutes);
+router.use('/api/food', foodRoutes);
+router.use('/api/log', logRoutes);
+router.use('/api/profile', profileRoutes);
+router.use('/api/friends', friendsRoutes);
+
+module.exports = router;

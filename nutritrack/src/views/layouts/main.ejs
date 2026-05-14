@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/css/custom.css">
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
+  <%- include('../partials/nav', { user: user }) %>
+
+  <main class="flex-1 container mx-auto px-4 py-6">
+    <%- body %>
+  </main>
+
+  <footer class="bg-white border-t border-gray-200 py-4 text-center text-gray-500 text-sm">
+    &copy; 2026 NutriTrack
+  </footer>
+
+  <!-- Client-side API helper -->
+  <script src="/js/api.js"></script>
+  <%- include('../partials/toast') %>
+</body>
+</html>

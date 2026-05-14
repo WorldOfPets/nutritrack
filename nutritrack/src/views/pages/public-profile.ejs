@@ -1,0 +1,41 @@
+<div class="max-w-lg mx-auto text-center py-10">
+  <% if (profile.privacySetting === 'private') { %>
+    <div class="text-4xl mb-4">🔒</div>
+    <h1 class="text-2xl font-bold mb-2"><%= profile.name %></h1>
+    <p class="text-gray-500">Пользователь скрыл свой профиль</p>
+  <% } else { %>
+    <% if (profile.avatarUrl) { %>
+      <img src="<%= profile.avatarUrl %>" alt="Avatar" class="w-20 h-20 rounded-full mx-auto mb-4">
+    <% } else { %>
+      <div class="w-20 h-20 rounded-full bg-gray-200 mx-auto mb-4 flex items-center justify-center text-3xl text-gray-500">
+        <%= (profile.name || '?')[0] %>
+      </div>
+    <% } %>
+    <h1 class="text-2xl font-bold mb-2"><%= profile.name %></h1>
+    <p class="text-gray-500 mb-6">Дней отслеживания: <strong><%= profile.daysTracked || 0 %></strong></p>
+
+    <% if (profile.weeklyAggregates) { %>
+      <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 text-left">
+        <h2 class="text-lg font-semibold mb-4 text-center">Статистика за неделю</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-800"><%= Math.round(profile.weeklyAggregates.avgKcal) %></div>
+            <div class="text-sm text-gray-500">ккал/день (среднее)</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-gray-800"><%= profile.weeklyAggregates.daysLogged %></div>
+            <div class="text-sm text-gray-500">дней заполнено</div>
+          </div>
+          <div class="text-center">
+            <div class="text-lg font-bold text-gray-800"><%= profile.weeklyAggregates.avgProteinG %>г</div>
+            <div class="text-sm text-gray-500">белки</div>
+          </div>
+          <div class="text-center">
+            <div class="text-lg font-bold text-gray-800"><%= profile.weeklyAggregates.avgFatG %>г</div>
+            <div class="text-sm text-gray-500">жиры</div>
+          </div>
+        </div>
+      </div>
+    <% } %>
+  <% } %>
+</div>
