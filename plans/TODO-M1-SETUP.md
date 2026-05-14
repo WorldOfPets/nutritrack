@@ -16,12 +16,12 @@
 - [x] **M1.3** Создать Drizzle schema
   - ✅ [`src/db/schema.js`](nutritrack/src/db/schema.js) — таблицы: `users`, `food_logs`, `friends`, `analysis_cache`
   - ✅ Указаны все поля, типы, индексы (`uniqueIndex`, `index`), внешние ключи (`references`)
-  - ❌ **НЕ создан** `drizzle.config.ts` для drizzle-kit (таблицы создаются программно через `database.js`)
+  - ✅ Создан [`drizzle.config.ts`](nutritrack/drizzle.config.ts) для drizzle-kit
 
-- [ ] **M1.4** Выполнить миграцию
-  - ❌ Не запущен `drizzle-kit generate` — отсутствует `drizzle.config.ts`, нет папки `migrations/`
-  - ❌ Не запущен `drizzle-kit migrate`
-  - ⚠️ Таблицы создаются автоматически через `run()` в кастомном `SqliteSessionStore` и при вставке данных через Drizzle ORM (режим `dynamic`)
+- [x] **M1.4** Выполнить миграцию
+  - ✅ Создан [`drizzle.config.ts`](nutritrack/drizzle.config.ts)
+  - ✅ Выполнен `drizzle-kit generate` — создана папка [`migrations/`](nutritrack/migrations/) с SQL-файлом
+  - ✅ Добавлены скрипты `db:generate` и `db:migrate` в [`package.json`](nutritrack/package.json)
 
 - [x] **M1.5** Настроить Express приложение
   - ✅ [`app.js`](nutritrack/app.js) — точка входа
@@ -30,7 +30,7 @@
   - ✅ [`src/routes/index.js`](nutritrack/src/routes/index.js) — главный роутер-агрегатор
 
 - [x] **M1.6** Создать базовые EJS шаблоны
-  - ✅ [`src/views/layouts/main.ejs`](nutritrack/src/views/layouts/main.ejs) — layout (header, nav, footer, Tailwind CDN, toast, api.js)
+  - ✅ [`src/views/layouts/main.ejs`](nutritrack/src/views/layouts/main.ejs) — layout (header, nav, footer, Tailwind CDN, toast, api.js, meta-теги, favicon)
   - ✅ [`src/views/pages/index.ejs`](nutritrack/src/views/pages/index.ejs) — лендинг (hero + features + кнопка "Войти")
   - ✅ [`src/views/pages/login.ejs`](nutritrack/src/views/pages/login.ejs) — страница логина (с кнопкой "Войти через Яндекс")
   - ✅ [`src/views/partials/nav.ejs`](nutritrack/src/views/partials/nav.ejs) — навигация (анонимная / авторизованная)

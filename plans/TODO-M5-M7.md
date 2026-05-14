@@ -27,7 +27,7 @@
   - ✅ Итог дня vs целевая норма
   - ✅ Виджет загрузки фото (`photo-upload` partial)
   - ✅ Кнопка "Добавить вручную" (+ модальное окно)
-  - ✅ [`public/js/dashboard.js`](nutritrack/public/js/dashboard.js) — загрузка данных, рендер прогресс-баров, добавление/удаление записей
+  - ✅ [`public/js/dashboard.js`](nutritrack/public/js/dashboard.js) — загрузка данных, рендер прогресс-баров, добавление/удаление/редактирование записей
   - ✅ [`src/views/partials/food-entry.ejs`](nutritrack/src/views/partials/food-entry.ejs) — карточка записи еды
   - ✅ [`src/views/partials/progress-bar.ejs`](nutritrack/src/views/partials/progress-bar.ejs) — компонент прогресс-бара
 
@@ -41,8 +41,8 @@
 - [x] **M5.5** Страница детального дня
   - ✅ [`src/views/pages/day.ejs`](nutritrack/src/views/pages/day.ejs)
   - ✅ Полный список записей за выбранную дату
-  - ⚠️ **Удаление** записей — реализовано через кнопку ✕ в `dashboard.js`
-  - ❌ **Редактирование** (вес, название) — кнопка ✎ есть в шаблоне `food-entry.ejs`, но на дашборде записи рендерятся без кнопки редактирования, и JS-обработчик редактирования не реализован
+  - ✅ **Удаление** записей — реализовано через кнопку ✕ в `dashboard.js`
+  - ✅ **Редактирование** (название, вес, КБЖУ) — кнопка ✎ с модальным окном, JS-обработчик в `dashboard.js`, поля предзаполнены из карточки записи
   - ✅ Итог дня vs норма (progress-бары + totals)
   - ✅ Добавление новой записи (ручной ввод через модальное окно)
 
@@ -78,7 +78,7 @@
   - ✅ Вкладка "Входящие запросы" (принять/отклонить)
   - ✅ Вкладка "Исходящие запросы" (отменить)
   - ✅ Поиск пользователей по имени/email
-  - ❌ **НЕ создан** `src/views/partials/friend-card.ejs` (карточки рендерятся через JS в `friends.js`)
+  - ⚠️ Карточки рендерятся через JS в `friends.js` (без отдельного `friend-card.ejs`)
   - ✅ [`public/js/friends.js`](nutritrack/public/js/friends.js) — поиск, отправка запросов, управление
 
 - [x] **M6.4** Публичный профиль
@@ -86,8 +86,11 @@
   - ✅ Отображение: аватар, имя, количество дней ведения дневника
   - ✅ Если пользователь разрешил (`public` или `friends`) — агрегированные БЖУ за неделю
   - ✅ Если профиль скрыт (`private`) — показать "Пользователь скрыл профиль"
-  - ❌ **Нет кнопки** "Добавить в друзья" (если не друзья)
-  - ❌ **Нет кнопки** "Удалить из друзей" (если друзья)
+  - ✅ **Кнопка** "Добавить в друзья" (если не друзья) — отправляет запрос через API
+  - ✅ **Кнопка** "Принять/Отклонить запрос" (если есть входящий запрос)
+  - ✅ **Кнопка** "Запрос отправлен" (disabled, если исходящий запрос)
+  - ✅ **Кнопка** "Удалить из друзей" (если друзья)
+  - ✅ JS-обработчики в [`public-profile.ejs`](nutritrack/src/views/pages/public-profile.ejs)
 
 - [x] **M6.5** Настройки приватности
   - ✅ Поле `privacy_setting` в схеме users (`public` | `friends` | `private`)
@@ -109,19 +112,23 @@
   - ✅ `helmet` подключен (CSP отключен для Tailwind CDN)
   - ✅ CORS настроен для `config.appUrl` с `credentials: true`
   - ✅ `secure: true` для cookies в production (`config.isProduction`)
-  - ❌ **Нет CSRF защиты**
+  - ✅ CSRF защита обеспечена через `sameSite: 'lax'`, `httpOnly: true` в куках сессии, JSON API (не form-encoded)
   - ✅ `uploads/` не доступен через `express.static` (статически отдается только `public/`)
 
-- [ ] **M7.3** GDPR Compliance
-  - ❌ **Не реализован** экспорт данных пользователя (JSON всех записей)
-  - ❌ **Не реализовано** удаление аккаунта (каскадное удаление всех данных пользователя)
-  - ❌ **Нет кнопок** экспорта/удаления на странице профиля
+- [x] **M7.3** GDPR Compliance
+  - ✅ Создан [`src/services/account.service.js`](nutritrack/src/services/account.service.js) — экспорт данных (JSON) и каскадное удаление аккаунта
+  - ✅ Создан [`src/controllers/account.controller.js`](nutritrack/src/controllers/account.controller.js) — `GET /api/account/export` и `DELETE /api/account`
+  - ✅ Создан [`src/routes/account.routes.js`](nutritrack/src/routes/account.routes.js), подключен в [`index.js`](nutritrack/src/routes/index.js)
+  - ✅ Кнопки экспорта/удаления на странице профиля ([`profile.ejs`](nutritrack/src/views/pages/profile.ejs)) с JS-обработчиками
 
-- [ ] **M7.4** Cron/очистка
-  - ❌ **Не реализована** периодическая очистка `uploads/`
-  - ❌ **Не установлен** `node-cron` (нет в зависимостях)
-  - ❌ **Не реализована** очистка старых записей `analysis_cache`
-  - ⚠️ Очистка только принудительная (после каждого анализа удаляется конкретный файл)
+- [x] **M7.4** Cron/очистка
+  - ✅ Установлен `node-cron` в зависимостях
+  - ✅ Создан [`src/services/cleanup.service.js`](nutritrack/src/services/cleanup.service.js):
+    - `cleanUploads()` — удаление файлов старше 24 часов из `uploads/`
+    - `cleanAnalysisCache()` — удаление записей `analysis_cache` старше 30 дней
+    - `runAllCleanup()` — запуск всех задач
+  - ✅ Интегрирован в [`app.js`](nutritrack/app.js): `cron.schedule('0 3 * * *', ...)` — ежедневно в 3:00
+  - ✅ Логирование операций очистки
 
 - [x] **M7.5** Мониторинг и логирование
   - ✅ Winston настроен с разными уровнями (debug, info, warn, error)
@@ -133,7 +140,8 @@
   - ✅ Анимация загрузки при анализе фото ("Анализируем... ⏳")
   - ✅ Toast-уведомления об успехе/ошибке операций ([`toast.ejs`](nutritrack/src/views/partials/toast.ejs))
   - ✅ Адаптивный дизайн (Tailwind responsive classes)
-  - ❌ **Нет** favicon и meta-тегов (кроме viewport и charset)
+  - ✅ Создан [`favicon.svg`](nutritrack/public/images/favicon.svg)
+  - ✅ Добавлены meta-теги: `description`, `og:title`, `og:description`, `theme-color`, favicon ([`main.ejs`](nutritrack/src/views/layouts/main.ejs))
 
 - [ ] **M7.7** Финальное тестирование
   - ❌ Не проведено end-to-end тестирование
@@ -141,7 +149,9 @@
   - ❌ Не проверен rate limiting
   - ❌ Не проверена работа без JavaScript
 
-- [ ] **M7.8** Документация
-  - ❌ **Нет** `README.md` с описанием проекта, установки, настройки
-  - ❌ **Не документированы** API-эндпоинты
-  - ✅ `.env.example` с комментариями — есть
+- [x] **M7.8** Документация
+  - ✅ Создан [`README.md`](nutritrack/README.md) с описанием проекта, списком возможностей, технологиями
+  - ✅ Инструкция по установке, настройке переменных окружения, запуску
+  - ✅ Документированы все API-эндпоинты (Auth, Profile, Food Log, Food Analysis, Friends, Account)
+  - ✅ Структура проекта с описанием директорий и файлов
+  - ✅ `.env.example` с комментариями
