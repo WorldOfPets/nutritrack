@@ -46,8 +46,8 @@ const config = {
   },
 
   admin: {
-    email: process.env.ADMIN_EMAIL || 'admin@nutritrack.app',
-    password: process.env.ADMIN_PASSWORD || 'admin123',
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
     path: '/admin',
   },
 

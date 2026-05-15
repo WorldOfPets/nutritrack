@@ -1,0 +1,69 @@
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <a href="/admin" class="text-sm text-emerald-600 hover:text-emerald-700 mb-1 inline-block">&larr; Назад</a>
+    <h1 class="text-2xl font-bold"><%= tableLabel %></h1>
+    <p class="text-gray-500 text-sm">Всего: <%= total %> записей</p>
+  </div>
+  <div class="flex gap-2">
+    <% if (offset > 0) { %>
+      <a href="/admin/<%= tableName %>?limit=<%= limit %>&offset=<%= Math.max(0, offset - limit) %>" class="bg-white border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50">← Назад</a>
+    <% } %>
+    <% if (offset + limit < total) { %>
+      <a href="/admin/<%= tableName %>?limit=<%= limit %>&offset=<%= offset + limit %>" class="bg-white border border-gray-300 px-3 py-1.5 rounded-lg text-sm hover:bg-gray-50">Вперёд →</a>
+    <% } %>
+  </div>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto">
+  <table class="admin-table w-full">
+    <thead>
+      <tr>
+        <% columns.forEach(col => { %>
+          <th><%= col %></th>
+        <% }) %>
+        <th class="px-4 py-2 text-sm font-semibold text-gray-700 border-b">Действия</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (rows.length === 0) { %>
+        <tr><td colspan="<%= columns.length + 1 %>" class="px-4 py-8 text-center text-gray-400">Нет записей</td></tr>
+      <% } %>
+      <% rows.forEach(row => { %>
+        <tr>
+          <% columns.forEach(col => { %>
+            <td class="max-w-xs truncate" title="<%= typeof row[col] === 'object' ? JSON.stringify(row[col]) : row[col] %>">
+              <% if (col === 'id') { %>
+                <a href="/admin/<%= tableName %>/<%= row.id %>" class="text-emerald-600 hover:text-emerald-700 font-mono"><%= row.id %></a>
+              <% } else if (col === 'avatar_url' && row[col]) { %>
+                <img src="<%= row[col] %>" class="w-8 h-8 rounded-full inline-block">
+              <% } else if (col === 'result_json' && row[col]) { %>
+                <span class="text-xs text-gray-400"><%= JSON.stringify(row[col]).substring(0, 50) %>...</span>
+              <% } else if (col.endsWith('_at') || col === 'created_at' || col === 'updated_at') { %>
+                <span class="text-xs text-gray-500"><%= row[col] %></span>
+              <% } else if (typeof row[col] === 'boolean') { %>
+                <span class="<%= row[col] ? 'text-emerald-600' : 'text-red-500' %>"><%= row[col] %></span>
+              <% } else { %>
+                <%= row[col] === null || row[col] === undefined ? '<span class="text-gray-300">—</span>' : row[col] %>
+              <% } %>
+            </td>
+          <% }) %>
+          <td>
+            <a href="/admin/<%= tableName %>/<%= row.id %>" class="text-blue-600 hover:text-blue-700 text-sm">Просмотр</a>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+
+<div class="mt-4 flex items-center justify-between text-sm text-gray-500">
+  <span>Показаны <% if (rows.length > 0) { %><%= offset + 1 %>–<%= Math.min(offset + limit, total) %><% } else { %>0<% } %> из <%= total %></span>
+  <div class="flex gap-2">
+    <% if (offset > 0) { %>
+      <a href="/admin/<%= tableName %>?limit=<%= limit %>&offset=<%= Math.max(0, offset - limit) %>" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">← Пред.</a>
+    <% } %>
+    <% if (offset + limit < total) { %>
+      <a href="/admin/<%= tableName %>?limit=<%= limit %>&offset=<%= offset + limit %>" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">След. →</a>
+    <% } %>
+  </div>
+</div>

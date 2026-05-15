@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — NutriTrack</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .admin-table th { @apply bg-gray-100 text-left px-4 py-2 text-sm font-semibold text-gray-700 border-b; }
+    .admin-table td { @apply px-4 py-2 text-sm text-gray-600 border-b border-gray-100; }
+    .admin-table tr:hover td { @apply bg-gray-50; }
+    .pagination a { @apply px-3 py-1 rounded text-sm; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <nav class="bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="/admin" class="text-lg font-bold text-emerald-600">NutriTrack Admin</a>
+        <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded">v1</span>
+      </div>
+      <span class="text-sm text-gray-500"><%= adminUser.email %></span>
+    </div>
+  </nav>
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <%- body %>
+  </main>
+</body>
+</html>
