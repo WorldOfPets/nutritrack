@@ -10,7 +10,13 @@ const globalLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again later.' },
+  validate: { xForwardedForHeader: false, default: true },
 });
+
+/**
+ * Helper: safe key generator that uses the default IP handling from express-rate-limit.
+ */
+const { defaultKeyGenerator } = rateLimit;
 
 /**
  * Strict rate limiter for /api/food/analyze: 10 requests per hour per user/IP.
@@ -22,9 +28,12 @@ const analyzeLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Analysis limit reached. Maximum 10 requests per hour.' },
   keyGenerator: (req) => {
-    // Use userId if available, otherwise IP
-    return req.user ? `user-${req.user.id}` : req.ip;
+    if (req.user) {
+      return `user-${req.user.id}`;
+    }
+    return defaultKeyGenerator(req);
   },
+  validate: { xForwardedForHeader: false, default: true },
 });
 
 module.exports = { globalLimiter, analyzeLimiter };

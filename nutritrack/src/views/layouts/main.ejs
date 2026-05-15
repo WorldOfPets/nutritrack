@@ -12,6 +12,9 @@
   <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
   <link rel="alternate icon" href="/images/favicon.svg">
   <script src="https://cdn.tailwindcss.com"></script>
+  <% if (typeof csrfToken !== 'undefined' && csrfToken) { %>
+    <meta name="csrf-token" content="<%= csrfToken %>">
+  <% } %>
   <link rel="stylesheet" href="/css/custom.css">
 </head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">

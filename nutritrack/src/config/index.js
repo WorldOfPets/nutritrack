@@ -45,6 +45,12 @@ const config = {
     analyzeMaxRequests: 10, // 10 AI analyzes per minute
   },
 
+  admin: {
+    email: process.env.ADMIN_EMAIL,
+    password: process.env.ADMIN_PASSWORD,
+    path: '/admin',
+  },
+
   isProduction: process.env.NODE_ENV === 'production',
   isDevelopment: process.env.NODE_ENV === 'development',
 };

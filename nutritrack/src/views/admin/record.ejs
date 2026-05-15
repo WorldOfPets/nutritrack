@@ -1,0 +1,32 @@
+<div class="mb-6">
+  <a href="/admin/<%= tableName %>" class="text-sm text-emerald-600 hover:text-emerald-700 mb-1 inline-block">&larr; Назад к списку</a>
+  <h1 class="text-2xl font-bold"><%= tableLabel %> — запись #<%= record.id %></h1>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <% Object.entries(record).forEach(([key, value]) => { %>
+      <div class="<%= key === 'id' ? 'sm:col-span-2 bg-gray-50 rounded-lg p-3 -mx-3' : '' %>">
+        <dt class="text-xs font-medium text-gray-500 uppercase tracking-wider"><%= key %></dt>
+        <dd class="mt-1 text-sm text-gray-900 break-all">
+          <% if (value === null || value === undefined) { %>
+            <span class="text-gray-300 italic">null</span>
+          <% } else if (typeof value === 'object') { %>
+            <pre class="text-xs bg-gray-50 p-2 rounded overflow-x-auto"><%= JSON.stringify(value, null, 2) %></pre>
+          <% } else if (key === 'avatar_url' && value) { %>
+            <img src="<%= value %>" class="w-12 h-12 rounded-full mt-1">
+          <% } else { %>
+            <%= value %>
+          <% } %>
+        </dd>
+      </div>
+    <% }) %>
+  </dl>
+</div>
+
+<div class="mt-6 flex gap-3">
+  <a href="/admin/<%= tableName %>" class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition text-sm">← Назад к списку</a>
+  <form action="/admin/<%= tableName %>/<%= record.id %>/delete" method="POST" onsubmit="return confirm('Удалить запись #<%= record.id %>?')">
+    <button type="submit" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg hover:bg-red-200 transition text-sm">🗑 Удалить</button>
+  </form>
+</div>

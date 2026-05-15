@@ -9,9 +9,11 @@ const { initializeDatabase, persistDatabase } = require('./src/config/database')
 const { createSessionMiddleware } = require('./src/config/session');
 const { populateUser } = require('./src/middleware/auth');
 const { globalLimiter } = require('./src/middleware/rateLimit');
+const { ensureCsrfToken, csrfProtection } = require('./src/middleware/csrf');
 const { errorHandler } = require('./src/utils/errors');
 const logger = require('./src/utils/logger');
 const routes = require('./src/routes/index');
+const { createAdminRouter } = require('./src/admin/index');
 const { runAllCleanup } = require('./src/services/cleanup.service');
 
 const app = express();
@@ -41,20 +43,35 @@ async function start() {
     app.use(express.json({ limit: '10mb' }));
     app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-    // 5. Static files
-    app.use(express.static(path.join(__dirname, 'public')));
-
-    // 6. Session middleware
-    app.use(createSessionMiddleware());
-
-    // 7. Auth middleware (populates req.user)
-    app.use(populateUser);
-
-    // 8. View engine with layouts
+    // 5. View engine (must be set BEFORE any routes use res.render)
     app.set('view engine', 'ejs');
     app.set('views', path.join(__dirname, 'src/views'));
     app.set('layout', 'layouts/main');
     app.use(expressLayouts);
+
+    // 6. Static files
+    app.use(express.static(path.join(__dirname, 'public')));
+
+    // 7. Session middleware
+    app.use(createSessionMiddleware());
+
+    // 6b. Admin dashboard — mounted before CSRF (uses own Basic auth)
+    // and before layouts (serves its own JSON responses)
+    const adminRouter = createAdminRouter();
+    app.use(config.admin.path, adminRouter);
+
+    // 8. Auth middleware (populates req.user)
+    app.use(populateUser);
+
+    // 9. CSRF token initialization & protection (must be after session, before routes)
+    app.use((req, res, next) => {
+      if (req.path.startsWith(config.admin.path)) return next();
+      ensureCsrfToken(req, res, next);
+    });
+    app.use((req, res, next) => {
+      if (req.path.startsWith(config.admin.path)) return next();
+      csrfProtection(req, res, next);
+    });
 
     // 9. Trust proxy for rate limiting behind reverse proxy
     app.set('trust proxy', 1);
@@ -69,6 +86,7 @@ async function start() {
         message: 'Страница, которую вы ищете, не существует.',
         statusCode: 404,
         user: req.user || null,
+        csrfToken: req.session?.csrfToken || '',
       });
     });
 

@@ -9,6 +9,22 @@ if (!fs.existsSync(logsDir)) {
   fs.mkdirSync(logsDir, { recursive: true });
 }
 
+/**
+ * JSON replacer that handles circular references.
+ */
+function safeJsonReplacer() {
+  const seen = new WeakSet();
+  return (key, value) => {
+    if (typeof value === 'object' && value !== null) {
+      if (seen.has(value)) {
+        return '[Circular]';
+      }
+      seen.add(value);
+    }
+    return value;
+  };
+}
+
 const logger = winston.createLogger({
   level: config.isDevelopment ? 'debug' : 'info',
   format: winston.format.combine(
@@ -22,7 +38,7 @@ const logger = winston.createLogger({
         winston.format.colorize(),
         winston.format.printf(({ timestamp, level, message, ...meta }) => {
           const metaStr = Object.keys(meta).length
-            ? ` ${JSON.stringify(meta)}`
+            ? ` ${JSON.stringify(meta, safeJsonReplacer())}`
             : '';
           return `${timestamp} [${level}]: ${message}${metaStr}`;
         })

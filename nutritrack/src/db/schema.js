@@ -68,4 +68,33 @@ const analysisCache = sqliteTable('analysis_cache', {
   hashIdx: uniqueIndex('idx_analysis_cache_hash').on(table.imageHash),
 }));
 
-module.exports = { users, foodLogs, friends, analysisCache };
+/**
+ * Workouts table — stores exercise entries for calorie deficit tracking.
+ */
+const workouts = sqliteTable('workouts', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  logDate: text('log_date').notNull(),
+  exerciseType: text('exercise_type').notNull(),
+  durationMinutes: integer('duration_minutes').notNull(),
+  kcalBurned: real('kcal_burned').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => ({
+  userDateIdx: index('idx_workouts_user_date').on(table.userId, table.logDate),
+}));
+
+/**
+ * Steps logs table — stores daily step count for calorie deficit tracking.
+ */
+const stepsLogs = sqliteTable('steps_logs', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  userId: integer('user_id').notNull().references(() => users.id),
+  logDate: text('log_date').notNull(),
+  steps: integer('steps').notNull(),
+  kcalBurned: real('kcal_burned').notNull(),
+  createdAt: text('created_at').notNull(),
+}, (table) => ({
+  userDateIdx: uniqueIndex('idx_steps_logs_user_date').on(table.userId, table.logDate),
+}));
+
+module.exports = { users, foodLogs, friends, analysisCache, workouts, stepsLogs };

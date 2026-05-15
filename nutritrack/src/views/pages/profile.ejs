@@ -90,6 +90,37 @@
         </div>
       </div>
     </div>
+
+    <!-- Today's progress vs targets -->
+    <div id="today-progress" class="mt-6 p-4 bg-white border border-gray-200 rounded-lg hidden">
+      <h3 class="font-semibold mb-3">📊 Прогресс за сегодня</h3>
+      <div id="today-kcal-bar" class="mb-3">
+        <div class="flex justify-between text-sm mb-1">
+          <span class="font-medium">Калории</span>
+          <span><span id="today-kcal-current">0</span> / <span id="today-kcal-target">0</span> ккал</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+          <div id="today-kcal-fill" class="h-full rounded-full transition-all duration-500 bg-emerald-500" style="width: 0%"></div>
+        </div>
+      </div>
+      <div id="today-macros" class="grid grid-cols-3 gap-2 text-center text-sm mb-3">
+        <div class="bg-blue-50 rounded p-2">
+          <div class="font-bold text-blue-600"><span id="today-protein">0</span>г</div>
+          <div class="text-xs text-gray-500">Белки</div>
+        </div>
+        <div class="bg-yellow-50 rounded p-2">
+          <div class="font-bold text-yellow-600"><span id="today-fat">0</span>г</div>
+          <div class="text-xs text-gray-500">Жиры</div>
+        </div>
+        <div class="bg-orange-50 rounded p-2">
+          <div class="font-bold text-orange-600"><span id="today-carbs">0</span>г</div>
+          <div class="text-xs text-gray-500">Углеводы</div>
+        </div>
+      </div>
+      <div id="today-advice" class="text-sm font-medium text-center py-2 px-3 rounded-lg">
+        <!-- Filled by JS -->
+      </div>
+    </div>
   </div>
 
   <!-- Privacy Settings -->
@@ -129,6 +160,8 @@
 <script src="/js/api.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', async () => {
+  const today = new Date().toISOString().split('T')[0];
+
   // Load profile with norms
   try {
     const data = await api.get('/api/profile');
@@ -137,6 +170,59 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('bmr-value').textContent = data.norms.bmr;
       document.getElementById('tdee-value').textContent = data.norms.tdee;
       document.getElementById('target-value').textContent = data.norms.targetKcal;
+
+      // Load today's food & deficit data
+      const [logData, deficitData] = await Promise.all([
+        api.get('/api/log/' + today),
+        api.get('/api/exercise/deficit/' + today),
+      ]);
+
+      const totals = logData.totals || { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
+      const targetKcal = data.norms.targetKcal;
+      const targetProtein = Math.round((targetKcal * 0.3) / 4);
+      const targetFat = Math.round((targetKcal * 0.2) / 9);
+      const targetCarbs = Math.round((targetKcal * 0.5) / 4);
+
+      document.getElementById('today-progress').classList.remove('hidden');
+      document.getElementById('today-kcal-current').textContent = Math.round(totals.kcal);
+      document.getElementById('today-kcal-target').textContent = targetKcal;
+      const pct = targetKcal > 0 ? Math.min((totals.kcal / targetKcal) * 100, 100) : 0;
+      const fill = document.getElementById('today-kcal-fill');
+      fill.style.width = pct + '%';
+      // Color: green if under, yellow if 80-100%, red if over
+      if (totals.kcal <= targetKcal * 0.9) fill.className = 'h-full rounded-full transition-all duration-500 bg-emerald-500';
+      else if (totals.kcal <= targetKcal) fill.className = 'h-full rounded-full transition-all duration-500 bg-yellow-500';
+      else fill.className = 'h-full rounded-full transition-all duration-500 bg-red-500';
+
+      document.getElementById('today-protein').textContent = Math.round(totals.proteinG);
+      document.getElementById('today-fat').textContent = Math.round(totals.fatG);
+      document.getElementById('today-carbs').textContent = Math.round(totals.carbsG);
+
+      // Generate advice
+      const adviceEl = document.getElementById('today-advice');
+      const remaining = targetKcal - totals.kcal;
+      const deficit = deficitData.netKcal;
+      const kcalBurned = deficitData.totalBurned || 0;
+      const activityKcal = deficitData.activityBurn || 0;
+
+      if (totals.kcal === 0) {
+        adviceEl.className = 'text-sm font-medium text-center py-2 px-3 rounded-lg bg-gray-100 text-gray-600';
+        adviceEl.textContent = '🍽 Пока нет записей за сегодня. Добавьте приём пищи!';
+      } else if (remaining > 0 && remaining < 200) {
+        adviceEl.className = 'text-sm font-medium text-center py-2 px-3 rounded-lg bg-emerald-100 text-emerald-700';
+        adviceEl.textContent = `🎯 Почти в цели! Осталось ${Math.round(remaining)} ккал до лимита.`;
+      } else if (remaining > 0) {
+        adviceEl.className = 'text-sm font-medium text-center py-2 px-3 rounded-lg bg-emerald-50 text-emerald-600';
+        adviceEl.textContent = `👍 До цели ещё ${Math.round(remaining)} ккал. Можно добавить что-то ещё.`;
+      } else {
+        adviceEl.className = 'text-sm font-medium text-center py-2 px-3 rounded-lg bg-orange-100 text-orange-700';
+        adviceEl.textContent = `⚠️ Превышение на ${Math.round(Math.abs(remaining))} ккал.`;
+      }
+
+      // If no activity today, add a tip
+      if (activityKcal < 50 && totals.kcal > 0) {
+        adviceEl.textContent += ' Не забудьте про тренировку или прогулку! 🚶';
+      }
     }
   } catch (err) {
     console.error('Failed to load profile:', err);

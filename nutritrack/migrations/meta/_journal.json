@@ -8,6 +8,13 @@
       "when": 1778772739505,
       "tag": "0000_flaky_blade",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1744650800000,
+      "tag": "0001_cuddly_moondragon",
+      "breakpoints": true
     }
   ]
 }

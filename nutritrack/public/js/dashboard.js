@@ -5,6 +5,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Load entries and progress
   loadDayData(date);
+  loadWorkouts(date);
+  loadSteps(date);
+  loadDeficit(date);
+
+  // Modal helpers
+  function showModal(m) {
+    if (!m) return;
+    m.classList.remove('hidden');
+    m.classList.add('flex');
+  }
+
+  function hideModal(m) {
+    if (!m) return;
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+  }
 
   // Manual entry modal
   const modal = document.getElementById('manual-entry-modal');
@@ -13,14 +29,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const addBtn = document.getElementById('add-entry-btn');
 
   if (manualBtn) {
-    manualBtn.addEventListener('click', () => modal?.classList.remove('hidden'));
+    manualBtn.addEventListener('click', () => showModal(modal));
   }
   if (addBtn) {
-    addBtn.addEventListener('click', () => modal?.classList.remove('hidden'));
+    addBtn.addEventListener('click', () => showModal(modal));
   }
   if (closeBtn) {
-    closeBtn.addEventListener('click', () => modal?.classList.add('hidden'));
+    closeBtn.addEventListener('click', () => hideModal(modal));
   }
+
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) hideModal(modal);
+  });
 
   // Manual entry form
   const manualForm = document.getElementById('manual-entry-form');
@@ -44,8 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
         await api.post('/api/log', data);
         showToast('Запись добавлена!', 'success');
         e.target.reset();
-        modal?.classList.add('hidden');
+        hideModal(modal);
         loadDayData(date);
+        loadDeficit(date);
       } catch (err) {
         showToast('Ошибка: ' + err.message, 'error');
       }
@@ -58,8 +79,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const editForm = document.getElementById('edit-entry-form');
 
   if (editCloseBtn) {
-    editCloseBtn.addEventListener('click', () => editModal?.classList.add('hidden'));
+    editCloseBtn.addEventListener('click', () => hideModal(editModal));
   }
+
+  editModal?.addEventListener('click', (e) => {
+    if (e.target === editModal) hideModal(editModal);
+  });
 
   if (editForm) {
     editForm.addEventListener('submit', async (e) => {
@@ -81,15 +106,84 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         await api.put('/api/log/' + entryId, data);
         showToast('Запись обновлена!', 'success');
-        editModal?.classList.add('hidden');
+        hideModal(editModal);
         loadDayData(date);
+        loadDeficit(date);
       } catch (err) {
         showToast('Ошибка: ' + err.message, 'error');
       }
     });
   }
 
-  // Delete entry handler (delegated)
+  // Workout modal
+  const workoutModal = document.getElementById('workout-modal');
+  const addWorkoutBtn = document.getElementById('add-workout-btn');
+  const closeWorkoutBtn = document.getElementById('close-workout-modal');
+  const workoutForm = document.getElementById('workout-form');
+
+  if (addWorkoutBtn) {
+    addWorkoutBtn.addEventListener('click', () => showModal(workoutModal));
+  }
+  if (closeWorkoutBtn) {
+    closeWorkoutBtn.addEventListener('click', () => hideModal(workoutModal));
+  }
+
+  workoutModal?.addEventListener('click', (e) => {
+    if (e.target === workoutModal) hideModal(workoutModal);
+  });
+
+  if (workoutForm) {
+    workoutForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+
+      const data = {
+        exerciseType: formData.get('exerciseType'),
+        durationMinutes: parseInt(formData.get('durationMinutes')),
+        kcalBurned: parseInt(formData.get('kcalBurned')),
+        logDate: isDayPage ? date : today,
+      };
+
+      try {
+        await api.post('/api/exercise/workout', data);
+        showToast('Тренировка добавлена!', 'success');
+        e.target.reset();
+        hideModal(workoutModal);
+        loadWorkouts(date);
+        loadDeficit(date);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Steps
+  const saveStepsBtn = document.getElementById('save-steps-btn');
+  const stepsInput = document.getElementById('steps-input');
+
+  if (saveStepsBtn) {
+    saveStepsBtn.addEventListener('click', async () => {
+      const steps = parseInt(stepsInput.value);
+      if (!steps || steps <= 0) {
+        showToast('Введите количество шагов', 'error');
+        return;
+      }
+
+      try {
+        await api.post('/api/exercise/steps', {
+          steps,
+          logDate: isDayPage ? date : today,
+        });
+        showToast('Шаги сохранены!', 'success');
+        loadSteps(date);
+        loadDeficit(date);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
+      }
+    });
+  }
+
+  // Delete/Edit handlers (delegated)
   document.addEventListener('click', async (e) => {
     const deleteBtn = e.target.closest('.delete-entry-btn');
     if (deleteBtn) {
@@ -99,19 +193,17 @@ document.addEventListener('DOMContentLoaded', () => {
         await api.del('/api/log/' + id);
         showToast('Запись удалена', 'success');
         loadDayData(date);
+        loadDeficit(date);
       } catch (err) {
         showToast('Ошибка: ' + err.message, 'error');
       }
     }
 
-    // Edit entry handler (delegated)
     const editBtn = e.target.closest('.edit-entry-btn');
     if (editBtn) {
       const id = editBtn.dataset.id;
-      // Find the entry card
       const card = editBtn.closest('[data-entry-id]');
       if (!card) return;
-      // Parse entry data from the card
       const entries = document.querySelectorAll('[data-entry-id]');
       let entryData = null;
       for (const el of entries) {
@@ -123,9 +215,6 @@ document.addEventListener('DOMContentLoaded', () => {
           const kcal = infoEl ? parseFloat(infoEl.textContent.match(/[0-9.]+/)?.[0]) : 0;
           const foodName = nameEl ? nameEl.textContent : '';
 
-          // Extract per-100g values from macros (these are stored values, not per-100g)
-          // For the edit form, we'll use the original values - they're stored as actual values
-          // We need to calculate back to per-100g
           let proteinG = 0, fatG = 0, carbsG = 0;
           if (macrosEl) {
             const spans = macrosEl.querySelectorAll('span');
@@ -159,7 +248,22 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('editProteinPer100g').value = entryData.proteinPer100g;
         document.getElementById('editCarbsPer100g').value = entryData.carbsPer100g;
         document.getElementById('editFatPer100g').value = entryData.fatPer100g;
-        editModal.classList.remove('hidden');
+        showModal(editModal);
+      }
+    }
+
+    // Delete workout
+    const delWorkoutBtn = e.target.closest('.delete-workout-btn');
+    if (delWorkoutBtn) {
+      const id = delWorkoutBtn.dataset.id;
+      if (!confirm('Удалить тренировку?')) return;
+      try {
+        await api.del('/api/exercise/workout/' + id);
+        showToast('Тренировка удалена', 'success');
+        loadWorkouts(date);
+        loadDeficit(date);
+      } catch (err) {
+        showToast('Ошибка: ' + err.message, 'error');
       }
     }
   });
@@ -172,19 +276,16 @@ async function loadDayData(date) {
     // Render progress bars
     const progressContainer = document.getElementById('progress-bars');
     if (progressContainer) {
-      // Load user profile to get targets
       const profile = await api.get('/api/profile');
 
       if (profile.norms) {
         const targetKcal = profile.norms.targetKcal;
-        // Approximate targets: 30% protein (4 kcal/g), 50% carbs (4 kcal/g), 20% fat (9 kcal/g)
         const targetProtein = Math.round((targetKcal * 0.3) / 4);
         const targetFat = Math.round((targetKcal * 0.2) / 9);
         const targetCarbs = Math.round((targetKcal * 0.5) / 4);
 
         const totals = data.totals || { kcal: 0, proteinG: 0, carbsG: 0, fatG: 0 };
 
-        // Build progress bars with pure JS
         const percent = (current, target) => target > 0 ? Math.min((current / target) * 100, 100) : 0;
 
         progressContainer.innerHTML = [
@@ -205,20 +306,20 @@ async function loadDayData(date) {
         entriesList.innerHTML = data.entries.map(entry => `
           <div class="bg-white rounded-lg border border-gray-200 p-4 mb-3" data-entry-id="${entry.id}">
             <div class="flex items-start justify-between">
-              <div class="flex-1">
-                <h4 class="font-semibold text-gray-800">${escapeHtml(entry.foodName)}</h4>
+              <div class="flex-1 min-w-0">
+                <h4 class="font-semibold text-gray-800 truncate">${escapeHtml(entry.foodName)}</h4>
                 <p class="text-sm text-gray-500">${entry.weightG}г — ${Math.round(entry.kcal)} ккал</p>
               </div>
-              <div class="flex gap-2">
+              <div class="flex gap-2 flex-shrink-0">
                 <button class="text-blue-500 hover:text-blue-700 text-sm edit-entry-btn" data-id="${entry.id}">✎</button>
                 <button class="text-red-500 hover:text-red-700 text-sm delete-entry-btn" data-id="${entry.id}">✕</button>
               </div>
             </div>
-            <div class="flex gap-4 mt-2 text-xs text-gray-500">
+            <div class="flex flex-wrap gap-4 mt-2 text-xs text-gray-500">
               <span>Б: ${entry.proteinG}г</span>
               <span>Ж: ${entry.fatG}г</span>
               <span>У: ${entry.carbsG}г</span>
-              <span class="text-gray-400">${entry.source === 'ai' ? '🤖 AI' : '✏️ Ручной'}</span>
+              <span class="text-gray-400">${entry.source === 'ai' ? '🤖 AI' : '✏️'}</span>
             </div>
           </div>
         `).join('');
@@ -230,6 +331,83 @@ async function loadDayData(date) {
     console.error('Failed to load day data:', err);
     const el = document.getElementById('entries-list');
     if (el) el.innerHTML = '<p class="text-red-500 text-sm">Ошибка загрузки данных</p>';
+  }
+}
+
+async function loadWorkouts(date) {
+  try {
+    const data = await api.get('/api/exercise/workout/' + date);
+    const list = document.getElementById('workout-list');
+    const totalDiv = document.getElementById('workout-total');
+    const totalKcal = document.getElementById('total-workout-kcal');
+
+    if (data.entries && data.entries.length > 0) {
+      list.innerHTML = data.entries.map(w => `
+        <div class="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
+          <div>
+            <span class="font-medium text-gray-800">${escapeHtml(w.exerciseType)}</span>
+            <span class="text-sm text-gray-500 ml-2">${w.durationMinutes} мин</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-medium text-orange-500">-${w.kcalBurned} ккал</span>
+            <button class="text-red-400 hover:text-red-600 text-xs delete-workout-btn" data-id="${w.id}">✕</button>
+          </div>
+        </div>
+      `).join('');
+      totalDiv.classList.remove('hidden');
+      totalKcal.textContent = Math.round(data.totals.kcalBurned);
+    } else {
+      list.innerHTML = '<p class="text-gray-400 text-sm py-2">Нет тренировок за этот день</p>';
+      totalDiv.classList.add('hidden');
+    }
+  } catch (err) {
+    console.error('Failed to load workouts:', err);
+  }
+}
+
+async function loadSteps(date) {
+  try {
+    const data = await api.get('/api/exercise/steps/' + date);
+    const stepsInput = document.getElementById('steps-input');
+    const stepsInfo = document.getElementById('steps-info');
+    const stepsKcal = document.getElementById('steps-kcal');
+
+    if (data.entry) {
+      stepsInput.value = data.entry.steps;
+      stepsInfo.classList.remove('hidden');
+      stepsKcal.textContent = Math.round(data.entry.kcalBurned);
+    } else {
+      stepsInput.value = '';
+      stepsInfo.classList.add('hidden');
+    }
+  } catch (err) {
+    console.error('Failed to load steps:', err);
+  }
+}
+
+async function loadDeficit(date) {
+  try {
+    const data = await api.get('/api/exercise/deficit/' + date);
+    const card = document.getElementById('deficit-card');
+    if (card) {
+      card.classList.remove('hidden');
+      document.getElementById('deficit-consumed').textContent = Math.round(data.kcalConsumed);
+      document.getElementById('deficit-burned').textContent = Math.round(data.totalBurned);
+      const net = data.netKcal;
+      const netEl = document.getElementById('deficit-net');
+      netEl.textContent = Math.round(net);
+      netEl.className = 'text-xl sm:text-2xl font-bold ' + (net <= 0 ? 'text-emerald-600' : 'text-red-500');
+      // Add subtitle with breakdown
+      const subtitle = card.querySelector('.deficit-subtitle') || (() => {
+        const s = document.createElement('p');
+        s.className = 'deficit-subtitle text-xs text-gray-400 text-center mt-2';
+        card.querySelector('.grid')?.after(s);
+        return s;
+      })();
+      subtitle.textContent = `Покой: ${Math.round(data.restingBurn)} ккал · Активность: ${Math.round(data.activityBurn)} ккал`;
+    }
+  } catch (err) {
+    console.error('Failed to load deficit:', err);
   }
 }
 
